@@ -241,7 +241,7 @@ pub const VramOBJ = packed struct {
     _empty: u16,
 
     /// Sets a VRAM sprite to an in memory sprite
-    pub noinline fn set(self: *VramOBJ, obj: OBJ) void {
+    pub noinline fn set(self: *volatile VramOBJ, obj: OBJ) void {
         const tmp: VramOBJ = @bitCast(obj);
         self.attr0 = tmp.attr0;
         self.attr1 = tmp.attr1;
@@ -249,31 +249,31 @@ pub const VramOBJ = packed struct {
     }
 
     /// Hides a sprite without needing a transfer
-    pub fn hide(self: *VramOBJ) void {
+    pub fn hide(self: *volatile VramOBJ) void {
         self.attr0 &= ~@as(u16, 0x0200);
     }
 };
 
 /// The palettes in the background
-pub const bg_palettes: [*]Palette = @ptrFromInt(0x05000000);
+pub const bg_palettes: [*]volatile Palette = @ptrFromInt(0x05000000);
 
 /// The palettes in the object
-pub const obj_palettes: [*]Palette = @ptrFromInt(0x05000200);
+pub const obj_palettes: [*]volatile Palette = @ptrFromInt(0x05000200);
 
 /// The tiles of the background
-pub const bg_tiles: [*]Tile = @ptrFromInt(0x06000000);
+pub const bg_tiles: [*]volatile Tile = @ptrFromInt(0x06000000);
 
 /// BG Color in a bitmap mode
-pub const bg_colors: [*]Color = @ptrFromInt(0x06000000);
+pub const bg_colors: [*]volatile Color = @ptrFromInt(0x06000000);
 
 /// The tiles of sprites
-pub const obj_tiles: [*]Tile = @ptrFromInt(0x06010000);
+pub const obj_tiles: [*]volatile Tile = @ptrFromInt(0x06010000);
 
 /// A map for a background. Overlaps with the tiles, watch out
-pub const bg_map: [*]ScreenBlock = @ptrFromInt(0x06000000);
+pub const bg_map: [*]volatile ScreenBlock = @ptrFromInt(0x06000000);
 
 /// Where the sprites are in memory. 128 total
-pub const objs: [*]VramOBJ = @ptrFromInt(0x07000000);
+pub const objs: [*]volatile VramOBJ = @ptrFromInt(0x07000000);
 
 /// The height of a gba screen
 pub const screen_height = 160;
@@ -282,14 +282,14 @@ pub const screen_height = 160;
 pub const screen_width = 240;
 
 /// Copy a palette from memory to VRAM.
-pub fn copyPalette(src: Palette, dst: *Palette) void {
+pub fn copyPalette(src: Palette, dst: *volatile Palette) void {
     for (src, 0..) |c, i| {
         dst[i] = c;
     }
 }
 
 /// Copy tiles from memory to VRAM.
-pub fn copyTiles(src: []const Tile, dst: [*]Tile) void {
+pub fn copyTiles(src: []const Tile, dst: [*]volatile Tile) void {
     const source = std.mem.sliceAsBytes(src);
     bios.cpuSet(source, @ptrCast(dst));
 }
