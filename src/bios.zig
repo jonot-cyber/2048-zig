@@ -3,22 +3,22 @@ const std = @import("std");
 
 /// Decompresses RLE compressed data into general memory
 /// See https://problemkaputt.de/gbatek.htm#biosdecompressionfunctions for information
-pub fn rlUncompReadNormalWrite8Bit(source: [*]align(4) const u8, destination: [*]u8) void {
+pub fn rlUncompReadNormalWrite8Bit(source: [*]align(4) const u8, destination: [*]volatile u8) void {
     return asm volatile ("swi #0x14"
         :
         : [source] "{r0}" (source),
-          [destination] "{r1}" (destination),
+          [destination] "={r1}" (destination),
         : "r0", "r1", "r3"
     );
 }
 
 /// Decompresses RLE compressed data into video memory
 /// See https://problemkaputt.de/gbatek.htm#biosdecompressionfunctions for information
-pub fn rlUncompReadNormalWrite16Bit(source: [*]align(4) const u8, destination: [*]u8) void {
+pub fn rlUncompReadNormalWrite16Bit(source: [*]align(4) const u8, destination: [*]volatile u8) void {
     return asm volatile ("swi #0x15"
         :
         : [source] "{r0}" (source),
-          [destination] "{r1}" (destination),
+          [destination] "={r1}" (destination),
         : "r0", "r1", "r3"
     );
 }
@@ -36,13 +36,13 @@ pub fn bitUnpack(source: [*]const u8, destination: [*]align(4) u8, info: *const 
     return asm volatile ("swi #0x10"
         :
         : [source] "{r0}" (source),
-          [destination] "{r1}" (destination),
+          [destination] "={r1}" (destination),
           [info] "{r2}" (info),
         : "r0", "r1", "r2", "r3"
     );
 }
 
-pub fn cpuSet(source: []align(2) const u8, destination: [*]align(2) const u8) void {
+pub fn cpuSet(source: []align(2) const u8, destination: [*]volatile align(2) const u8) void {
     const Mode = packed struct {
         half_word_count: u21,
         _unused: u3 = 0,
@@ -58,7 +58,7 @@ pub fn cpuSet(source: []align(2) const u8, destination: [*]align(2) const u8) vo
     return asm volatile ("swi #0x0b"
         :
         : [source] "{r0}" (source.ptr),
-          [destination] "{r1}" (destination),
+          [destination] "={r1}" (destination),
           [mode] "{r2}" (mode),
         : "r0", "r1", "r2", "r3"
     );
