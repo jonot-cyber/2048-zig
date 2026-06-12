@@ -7,7 +7,7 @@ pub fn rlUncompReadNormalWrite8Bit(source: [*]align(4) const u8, destination: [*
     return asm volatile ("swi #0x14"
         :
         : [source] "{r0}" (source),
-          [destination] "{r1}" (destination),
+          [destination] "={r1}" (destination),
         : "r0", "r1", "r3"
     );
 }
@@ -18,7 +18,7 @@ pub fn rlUncompReadNormalWrite16Bit(source: [*]align(4) const u8, destination: [
     return asm volatile ("swi #0x15"
         :
         : [source] "{r0}" (source),
-          [destination] "{r1}" (destination),
+          [destination] "={r1}" (destination),
         : "r0", "r1", "r3"
     );
 }
@@ -36,7 +36,7 @@ pub fn bitUnpack(source: [*]const u8, destination: [*]align(4) u8, info: *const 
     return asm volatile ("swi #0x10"
         :
         : [source] "{r0}" (source),
-          [destination] "{r1}" (destination),
+          [destination] "={r1}" (destination),
           [info] "{r2}" (info),
         : "r0", "r1", "r2", "r3"
     );
@@ -58,7 +58,7 @@ pub fn cpuSet(source: []align(2) const u8, destination: [*]volatile align(2) con
     return asm volatile ("swi #0x0b"
         :
         : [source] "{r0}" (source.ptr),
-          [destination] "{r1}" (destination),
+          [destination] "={r1}" (destination),
           [mode] "{r2}" (mode),
         : "r0", "r1", "r2", "r3"
     );
